@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowDown, ArrowUpRight, Cloud, Code2, Github, Linkedin, Mail,
+  ArrowDown, ArrowUpRight, Cloud, Code2, Github, Linkedin, Mail, Phone,
   MapPin, Menu, Terminal, X, ExternalLink, Check, Download
 } from "lucide-react";
 import { projects, skills } from "@/lib/data";
@@ -40,24 +40,25 @@ export default function Home() {
   useEffect(() => {
     const timer = window.setInterval(() => setRole((value) => (value + 1) % roles.length), 2300);
     const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll);
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id));
-    }, { rootMargin: "-35% 0px -55%" });
-    document.querySelectorAll("section[id]").forEach((section) => observer.observe(section));
-    return () => { clearInterval(timer); window.removeEventListener("scroll", onScroll); observer.disconnect(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setActive(id);
     setMenuOpen(false);
   };
 
   return (
     <main>
-      <nav className={scrolled ? "nav nav-scrolled" : "nav"}>
+      <nav className={scrolled ? "nav nav-scrolled" : "nav"} aria-label="Main navigation">
         <button className="brand" onClick={() => scrollTo("home")} aria-label="Go to home">
-          <span>MA</span><b>.</b>
+          MA
         </button>
         <div className="nav-links">
           {navItems.map(([label, id]) => (
@@ -67,25 +68,25 @@ export default function Home() {
         <a className="nav-github" href="https://github.com/Aliabbasi-01" target="_blank" rel="noreferrer">
           <Github size={18} /> <span>GitHub</span>
         </a>
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+        <button className="menu-button" onClick={() => setMenuOpen((open) => !open)} aria-label="Toggle menu" aria-expanded={menuOpen}>
           {menuOpen ? <X /> : <Menu />}
         </button>
       </nav>
       {menuOpen && (
-        <motion.div className="mobile-menu" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}>
-          {navItems.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}
+        <motion.div className="mobile-menu" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+          {navItems.map(([label, id]) => (
+            <button key={id} onClick={() => scrollTo(id)}>{label}</button>
+          ))}
         </motion.div>
       )}
 
       <section id="home" className="hero">
-        <div className="hero-grid" />
-        <div className="orb orb-one" /><div className="orb orb-two" />
         <div className="hero-inner">
           <motion.div className="hero-copy" initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
             <div className="status-pill"><span /> Available for opportunities</div>
             <p className="eyebrow">Hi, I&apos;m Muhammad Ali</p>
             <h1>Software Engineer<br /><span>Building Digital Experiences.</span></h1>
-            <div className="role-line"><Terminal size={18} /><span>{roles[role]}</span></div>
+            <div className="role-line"><Terminal size={18} /><motion.span key={roles[role]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>{roles[role]}</motion.span></div>
             <p className="hero-lead">I build full-stack web applications, production Android and Flutter apps, RESTful APIs, and cloud-based solutions using modern tools across AWS and Microsoft Azure.</p>
             <div className="hero-actions">
               <button className="button button-primary" onClick={() => scrollTo("projects")}>View my work <ArrowDown size={17} /></button>
@@ -99,15 +100,9 @@ export default function Home() {
           </motion.div>
 
           <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.15 }}>
-            <div className="portrait-rings ring-one" /><div className="portrait-rings ring-two" />
             <div className="portrait-frame">
-              <Image src="/images/profile.png" alt="Muhammad Ali" fill priority sizes="(max-width: 768px) 280px, 430px" />
-              <div className="portrait-shade" />
+              <Image src="/images/muhammad-ali-portrait.webp" alt="Muhammad Ali wearing a navy suit outdoors" fill priority sizes="(max-width: 768px) 280px, 430px" />
             </div>
-            <div className="floating-chip chip-kotlin"><b>K</b><span>Kotlin</span></div>
-            <div className="floating-chip chip-flutter"><b>F</b><span>Flutter</span></div>
-            <div className="floating-chip chip-cloud"><Cloud size={18} /><span>Cloud</span></div>
-            <div className="code-card"><span>&lt;/&gt;</span><div><b>Engineer</b><small>Always building</small></div></div>
           </motion.div>
         </div>
         <button className="scroll-indicator" onClick={() => scrollTo("about")} aria-label="Scroll to about"><span>Scroll</span><ArrowDown size={16} /></button>
@@ -174,9 +169,9 @@ export default function Home() {
               ))}
             </Reveal>
             <Reveal className="pipeline" delay={0.12}>
-              <div className="pipeline-header"><span>Deployment workflow</span><b><i /> Hands-on exploration</b></div>
+              <div className="pipeline-header"><span>Deployment workflow</span><b><i /> Code to live site</b></div>
               {[
-                ["Developer", "&lt;/&gt;"], ["GitHub", "GH"], ["Cloud", "☁"], ["VM", "VM"], ["Web Server", "WWW"], ["Live Site", "↗"]
+                ["Developer", "</>"], ["GitHub", "GH"], ["Cloud", "☁"], ["VM", "VM"], ["Web Server", "WWW"], ["Live Site", "↗"]
               ].map(([name, icon], i) => (
                 <div className="pipeline-node" key={name}>
                   <div className="node-icon">{icon}</div><div><small>0{i + 1}</small><b>{name}</b></div>
@@ -197,11 +192,13 @@ export default function Home() {
           <div className="projects-grid">
             {projects.map((project, i) => (
               <Reveal key={project.title} delay={(i % 2) * 0.08} className="project-card">
-                <div className={`project-preview accent-${project.accent}`}>
-                  <div className="project-glow" />
-                  <div className="phone phone-back"><div /></div>
-                  <div className="phone phone-front"><div className="phone-bar" /><b>{project.title.slice(0, 1)}</b><span /></div>
+                <div className="project-preview">
                   <span className="project-number">{project.number}</span>
+                  <div className="project-cover">
+                    <span>{project.category}</span>
+                    <b>{project.title}</b>
+                    <small>{project.stack.slice(0, 3).join(" / ")}</small>
+                  </div>
                 </div>
                 <div className="project-info">
                   <span className="project-category">{project.category}</span>
@@ -299,13 +296,14 @@ export default function Home() {
       <section id="contact" className="section contact-section">
         <div className="container">
           <Reveal className="contact-heading">
-            <span className="kicker">07 / Get in touch</span>
+            <span className="kicker">08 / Get in touch</span>
             <h2>Let&apos;s build something<br /><em>meaningful.</em></h2>
             <p>I&apos;m always interested in connecting with developers, exploring new opportunities, and working on meaningful software projects.</p>
           </Reveal>
           <div className="contact-grid">
             <Reveal className="contact-details">
-              <div><Mail /><span><small>Email</small><b>Placeholder — add your email</b></span></div>
+              <a href="mailto:muhammadalicodes4@gmail.com"><Mail /><span><small>Email</small><b>muhammadalicodes4@gmail.com</b></span><ArrowUpRight /></a>
+              <a href="tel:+923207209909"><Phone /><span><small>Phone</small><b>0320 720 9909</b></span><ArrowUpRight /></a>
               <a href="https://www.linkedin.com/in/muhammad-ali-488060380/" target="_blank" rel="noreferrer"><Linkedin /><span><small>LinkedIn</small><b>Connect professionally</b></span><ArrowUpRight /></a>
               <a href="https://github.com/Aliabbasi-01" target="_blank" rel="noreferrer"><Github /><span><small>GitHub</small><b>Explore my repositories</b></span><ArrowUpRight /></a>
               <div><MapPin /><span><small>Location</small><b>Pakistan</b></span></div>
