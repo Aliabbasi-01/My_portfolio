@@ -164,7 +164,13 @@ export default function Home() {
                 ["Linux", "Ubuntu • Apache • Server Configuration"],
                 ["DevOps", "Git • CI/CD Concepts • Deployment"],
               ].map(([title, detail]) => (
-                <div className="cloud-card" key={title}><Cloud /><div><h3>{title}</h3><p>{detail}</p></div><ArrowUpRight /></div>
+                title === "Azure" ? (
+                  <a className="cloud-card" href="https://github.com/Aliabbasi-01/Azure-VM-Deployment" target="_blank" rel="noreferrer" key={title}>
+                    <Cloud /><div><h3>{title}</h3><p>{detail}</p></div><ArrowUpRight />
+                  </a>
+                ) : (
+                  <div className="cloud-card" key={title}><Cloud /><div><h3>{title}</h3><p>{detail}</p></div><ArrowUpRight /></div>
+                )
               ))}
             </Reveal>
             <Reveal className="pipeline" delay={0.12}>
@@ -214,8 +220,8 @@ export default function Home() {
             <span>Also building</span>
             {[
               ["Service Your Car", "https://github.com/Aliabbasi-01/Servcie-Your-Car"],
-              ["HISAB", null],
-              ["CVPilot", null],
+              ["TaskFlow", "https://github.com/Aliabbasi-01/TaskFlow"],
+              ["OneBiz Suite", "https://github.com/Aliabbasi-01/onebiz-business-suite"],
               ["Personal Portfolio", "https://github.com/Aliabbasi-01/My_portfolio"],
             ].map(([name, link]) => link ? (
               <a key={name} href={link} target="_blank" rel="noreferrer"><b>{name}<ArrowUpRight size={14} /></b></a>
