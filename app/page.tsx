@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { projects, skills } from "@/lib/data";
 
-const roles = ["Android Developer", "Flutter Developer", "Software Engineer", "DevOps Enthusiast", "Cloud Technology Explorer"];
+const roles = ["Software Engineer", "Full Stack Developer", "Android Developer", "Flutter Developer", "Cloud & DevOps Practitioner"];
 const navItems = [
   ["Home", "home"], ["About", "about"], ["Skills", "skills"], ["Cloud & DevOps", "cloud"],
   ["Projects", "projects"], ["Education", "education"], ["Contact", "contact"],
@@ -86,7 +86,7 @@ export default function Home() {
             <p className="eyebrow">Hi, I&apos;m Muhammad Ali</p>
             <h1>Software Engineer<br /><span>Building Digital Experiences.</span></h1>
             <div className="role-line"><Terminal size={18} /><span>{roles[role]}</span></div>
-            <p className="hero-lead">I build modern mobile applications, engineer scalable software solutions, and explore cloud infrastructure and DevOps technologies.</p>
+            <p className="hero-lead">I build full-stack web applications, production Android and Flutter apps, RESTful APIs, and cloud-based solutions using modern tools across AWS and Microsoft Azure.</p>
             <div className="hero-actions">
               <button className="button button-primary" onClick={() => scrollTo("projects")}>View my work <ArrowDown size={17} /></button>
               <a className="button button-secondary" href="/Muhammad-Ali-CV.pdf" download><Download size={17} /> Download CV</a>
@@ -118,13 +118,13 @@ export default function Home() {
           <Reveal className="section-label"><span>01</span> About</Reveal>
           <Reveal className="about-copy">
             <h2>Beyond the <em>Code.</em></h2>
-            <p className="lead">I&apos;m Muhammad Ali, a Software Engineering graduate with a strong interest in building modern software applications and exploring emerging technologies.</p>
-            <p>My development journey focuses on Android and Flutter application development, software architecture, backend integration, and cloud technologies.</p>
-            <p>I enjoy solving problems, writing maintainable code, learning new tools, and transforming ideas into functional digital products.</p>
+            <p className="lead">I&apos;m Muhammad Ali, a results-driven Software Engineer with hands-on experience building and maintaining full-stack applications across web, mobile, and cloud platforms.</p>
+            <p>I have developed Next.js applications, ASP.NET Core APIs, Kotlin and Flutter apps, and worked with PostgreSQL, Firebase, Azure SQL, AWS RDS, Docker, and Kubernetes.</p>
+            <p>I collaborate effectively in Agile teams, translating UI/UX designs into maintainable products while continuously improving engineering quality and deployment workflows.</p>
           </Reveal>
           <Reveal className="focus-panel" delay={0.12}>
             <p>Core focus</p>
-            {["Mobile Application Development", "Software Engineering", "Application Architecture", "Backend Integration", "Cloud Computing", "DevOps Fundamentals"].map((item, i) => (
+            {["Full-Stack Web Development", "Android & Flutter Development", "ASP.NET Core APIs", "Cloud Infrastructure", "Docker & Kubernetes", "Agile Collaboration"].map((item, i) => (
               <div className="focus-row" key={item}><span>0{i + 1}</span><b>{item}</b><ArrowUpRight size={16} /></div>
             ))}
           </Reveal>
@@ -154,7 +154,7 @@ export default function Home() {
           <Reveal className="cloud-heading">
             <span className="kicker">03 / Cloud &amp; DevOps</span>
             <h2>Beyond development.<br /><em>Into the cloud.</em></h2>
-            <p>Exploring the infrastructure behind modern applications, from cloud computing and virtual machines to deployment and DevOps fundamentals.</p>
+            <p>Experienced with cloud infrastructure and container deployment across AWS and Microsoft Azure, including virtual machines, databases, networking, Docker, and Kubernetes.</p>
           </Reveal>
           <div className="cloud-layout">
             <Reveal className="cloud-stack">
@@ -241,16 +241,36 @@ export default function Home() {
           </Reveal>
           <Reveal className="education-card" delay={0.1}>
             <div className="education-icon"><span>BIIT</span></div>
-            <div><p>Barani Institute of Information Technology (BIIT)</p><b>PMAS Arid Agriculture University</b><small>Rawalpindi, Pakistan</small></div>
-            <div className="cgpa"><b>3.44</b><span>/ 4.00 CGPA</span></div>
+            <div><p>Barani Institute of Information Technology (BIIT)</p><b>PMAS Arid Agriculture University</b><small>Rawalpindi, Pakistan • 2022 – 2026</small></div>
+            <div className="cgpa"><b>PSEB</b><span>Cloud Computing</span></div>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="section experience-section">
+        <div className="container">
+          <Reveal className="section-heading">
+            <div><span className="kicker">06 / Professional experience</span><h2>Building in production.</h2></div>
+          </Reveal>
+          <div className="experience-grid">
+            <Reveal className="experience-card">
+              <div className="experience-meta"><span>Oct 2026 – Present</span><b>SIXSOL Technologies</b></div>
+              <h3>Application Developer</h3>
+              <p>Flutter/Dart cross-platform development, Provider and setState, Hive, Firebase, REST APIs, Azure and AWS virtual machines, Docker, Kubernetes, Azure SQL, and AWS RDS.</p>
+            </Reveal>
+            <Reveal className="experience-card" delay={0.08}>
+              <div className="experience-meta"><span>2024 – Jan 2026</span><b>ZeeSign Technologies</b></div>
+              <h3>Application Developer</h3>
+              <p>ASP.NET Core and Web API services, production Android applications, Retrofit, Kotlin Coroutines, Firebase services, and Figma-to-Material Design implementation.</p>
+            </Reveal>
+          </div>
         </div>
       </section>
 
       <section className="section journey-section">
         <div className="container">
           <Reveal className="section-heading">
-            <div><span className="kicker">06 / Development journey</span><h2>Always learning.<br />Always building.</h2></div>
+            <div><span className="kicker">07 / Development journey</span><h2>Always learning.<br />Always building.</h2></div>
           </Reveal>
           <div className="timeline">
             {[
