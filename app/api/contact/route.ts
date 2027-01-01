@@ -23,11 +23,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const accessKey =
+  const accessKey = (
     process.env.WEB3FORMS_ACCESS_KEY ||
-    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+    process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ||
+    ""
+  ).trim();
 
-  if (!accessKey || accessKey === "YOUR_ACCESS_KEY") {
+  if (!accessKey || /^YOUR[_ -]?ACCESS[_ -]?KEY$/i.test(accessKey)) {
     return NextResponse.json(
       { success: false, message: "Contact form is not configured yet. Please try again later." },
       { status: 503 },
@@ -35,20 +37,33 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        access_key: accessKey,
-        name,
-        email,
-        subject,
-        message,
-        from_name: "Portfolio Contact Form",
-      }),
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
 
-    const result = await response.json() as { success?: boolean; message?: string };
+    let response: Response;
+    let result: { success?: boolean; message?: string } = {};
+
+    try {
+      response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name,
+          email,
+          subject,
+          message,
+          from_name: "Portfolio Contact Form",
+          replyto: email,
+          botcheck: false,
+        }),
+        signal: controller.signal,
+      });
+
+      result = await response.json() as { success?: boolean; message?: string };
+    } finally {
+      clearTimeout(timeout);
+    }
 
     if (!response.ok || !result.success) {
       return NextResponse.json(
