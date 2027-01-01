@@ -35,8 +35,6 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
-  const [formStatus, setFormStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setRole((value) => (value + 1) % roles.length), 2300);
@@ -55,62 +53,9 @@ export default function Home() {
     setMenuOpen(false);
   };
 
-  const submitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isSubmitting) return;
-
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    const name = String(formData.get("name") ?? "").trim();
-    const email = String(formData.get("email") ?? "").trim();
-    const subject = String(formData.get("subject") ?? "").trim();
-    const message = String(formData.get("message") ?? "").trim();
-
-    if (!name || !email || !subject || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setFormStatus({ type: "error", message: "Please enter a valid name, email, subject, and message." });
-      return;
-    }
-
-    setIsSubmitting(true);
-    setFormStatus(null);
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
-      });
-      const responseText = await response.text();
-      let result: { success?: boolean; message?: string };
-
-      try {
-        result = JSON.parse(responseText);
-      } catch {
-        throw new Error("The server returned an invalid response. Please try again.");
-      }
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Your message could not be sent. Please try again.");
-      }
-
-      form.reset();
-      setFormStatus({ type: "success", message: "Your message has been sent successfully." });
-    } catch (error) {
-      setFormStatus({
-        type: "error",
-        message: error instanceof Error ? error.message : "Your message could not be sent. Please try again.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <main>
       <nav className={scrolled ? "nav nav-scrolled" : "nav"} aria-label="Main navigation">
-        <button className="nav-brand" onClick={() => scrollTo("home")} aria-label="Go to home">
-          <span>MA</span>
-          <b>ALI</b>
-        </button>
         <div className="nav-links">
           {navItems.map(([label, id]) => (
             <button key={id} onClick={() => scrollTo(id)} className={active === id ? "active" : ""}>{label}</button>
@@ -357,22 +302,6 @@ export default function Home() {
               <a href="https://www.linkedin.com/in/muhammad-ali-488060380/" target="_blank" rel="noreferrer"><Linkedin /><span><small>LinkedIn</small><b>Connect professionally</b></span><ArrowUpRight /></a>
               <a href="https://github.com/Aliabbasi-01" target="_blank" rel="noreferrer"><Github /><span><small>GitHub</small><b>Explore my repositories</b></span><ArrowUpRight /></a>
               <div><MapPin /><span><small>Location</small><b>Pakistan</b></span></div>
-            </Reveal>
-            <Reveal className="contact-form" delay={0.1}>
-              <form onSubmit={submitContactForm}>
-                <label>Name<input name="name" required maxLength={100} placeholder="Your name" /></label>
-                <label>Email<input name="email" type="email" required maxLength={254} placeholder="you@example.com" /></label>
-                <label>Subject<input name="subject" required maxLength={150} placeholder="What is this about?" /></label>
-                <label>Message<textarea name="message" required maxLength={5000} placeholder="Tell me about your project..." /></label>
-                <button type="submit" className="button button-primary" disabled={isSubmitting}>
-                  {isSubmitting ? "Sending..." : "Send message"} {!isSubmitting && <ArrowUpRight size={17} />}
-                </button>
-                {formStatus && (
-                  <p className="form-status" role={formStatus.type === "error" ? "alert" : "status"} data-status={formStatus.type}>
-                    {formStatus.message}
-                  </p>
-                )}
-              </form>
             </Reveal>
           </div>
         </div>
