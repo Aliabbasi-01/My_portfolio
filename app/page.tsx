@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowDown, ArrowUpRight, Cloud, Code2, Github, Linkedin, Mail, Phone,
+  ArrowDown, ArrowUpRight, Cloud, Code2, Github, Linkedin, Phone,
   MapPin, Menu, Terminal, X, ExternalLink, Check, Download
 } from "lucide-react";
 import { projects, skills } from "@/lib/data";
@@ -35,7 +35,8 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
-  const [formStatus, setFormStatus] = useState("");
+  const [formStatus, setFormStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setRole((value) => (value + 1) % roles.length), 2300);
@@ -54,9 +55,61 @@ export default function Home() {
     setMenuOpen(false);
   };
 
+  const submitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const subject = String(formData.get("subject") ?? "").trim();
+    const message = String(formData.get("message") ?? "").trim();
+
+    if (!name || !email || !subject || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormStatus({ type: "error", message: "Please enter a valid name, email, subject, and message." });
+      return;
+    }
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+    if (!accessKey || accessKey === "YOUR_ACCESS_KEY") {
+      setFormStatus({ type: "error", message: "Contact form is not configured yet. Please try again later." });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormStatus(null);
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: accessKey, name, email, subject, message }),
+      });
+      const result: { success?: boolean; message?: string } = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Your message could not be sent. Please try again.");
+      }
+
+      form.reset();
+      setFormStatus({ type: "success", message: "Your message has been sent successfully." });
+    } catch (error) {
+      setFormStatus({
+        type: "error",
+        message: error instanceof Error ? error.message : "Your message could not be sent. Please try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <main>
       <nav className={scrolled ? "nav nav-scrolled" : "nav"} aria-label="Main navigation">
+        <button className="nav-brand" onClick={() => scrollTo("home")} aria-label="Go to home">
+          <span>MA</span>
+          <b>ALI</b>
+        </button>
         <div className="nav-links">
           {navItems.map(([label, id]) => (
             <button key={id} onClick={() => scrollTo(id)} className={active === id ? "active" : ""}>{label}</button>
@@ -299,23 +352,25 @@ export default function Home() {
           </Reveal>
           <div className="contact-grid">
             <Reveal className="contact-details">
-              <a href="mailto:muhammadalicodes4@gmail.com"><Mail /><span><small>Email</small><b>muhammadalicodes4@gmail.com</b></span><ArrowUpRight /></a>
               <a href="tel:+923207209909"><Phone /><span><small>Phone</small><b>0320 720 9909</b></span><ArrowUpRight /></a>
               <a href="https://www.linkedin.com/in/muhammad-ali-488060380/" target="_blank" rel="noreferrer"><Linkedin /><span><small>LinkedIn</small><b>Connect professionally</b></span><ArrowUpRight /></a>
               <a href="https://github.com/Aliabbasi-01" target="_blank" rel="noreferrer"><Github /><span><small>GitHub</small><b>Explore my repositories</b></span><ArrowUpRight /></a>
               <div><MapPin /><span><small>Location</small><b>Pakistan</b></span></div>
             </Reveal>
             <Reveal className="contact-form" delay={0.1}>
-              <form onSubmit={(event) => {
-                event.preventDefault();
-                setFormStatus("Message validated. Email delivery can be connected when a backend is configured.");
-                event.currentTarget.reset();
-              }}>
-                <label>Name<input name="name" required placeholder="Your name" /></label>
-                <label>Email<input name="email" type="email" required placeholder="you@example.com" /></label>
-                <label>Message<textarea name="message" required placeholder="Tell me about your project..." /></label>
-                <button type="submit" className="button button-primary">Send message <ArrowUpRight size={17} /></button>
-                {formStatus && <p className="form-status" role="status">{formStatus}</p>}
+              <form onSubmit={submitContactForm}>
+                <label>Name<input name="name" required maxLength={100} placeholder="Your name" /></label>
+                <label>Email<input name="email" type="email" required maxLength={254} placeholder="you@example.com" /></label>
+                <label>Subject<input name="subject" required maxLength={150} placeholder="What is this about?" /></label>
+                <label>Message<textarea name="message" required maxLength={5000} placeholder="Tell me about your project..." /></label>
+                <button type="submit" className="button button-primary" disabled={isSubmitting}>
+                  {isSubmitting ? "Sending..." : "Send message"} {!isSubmitting && <ArrowUpRight size={17} />}
+                </button>
+                {formStatus && (
+                  <p className="form-status" role={formStatus.type === "error" ? "alert" : "status"} data-status={formStatus.type}>
+                    {formStatus.message}
+                  </p>
+                )}
               </form>
             </Reveal>
           </div>
