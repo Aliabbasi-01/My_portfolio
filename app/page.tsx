@@ -71,19 +71,13 @@ export default function Home() {
       return;
     }
 
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
-    if (!accessKey || accessKey === "YOUR_ACCESS_KEY") {
-      setFormStatus({ type: "error", message: "Contact form is not configured yet. Please try again later." });
-      return;
-    }
-
     setIsSubmitting(true);
     setFormStatus(null);
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: accessKey, name, email, subject, message }),
+        body: JSON.stringify({ name, email, subject, message }),
       });
       const result: { success?: boolean; message?: string } = await response.json();
 
