@@ -57,9 +57,6 @@ export default function Home() {
   return (
     <main>
       <nav className={scrolled ? "nav nav-scrolled" : "nav"} aria-label="Main navigation">
-        <button className="brand" onClick={() => scrollTo("home")} aria-label="Go to home">
-          MA
-        </button>
         <div className="nav-links">
           {navItems.map(([label, id]) => (
             <button key={id} onClick={() => scrollTo(id)} className={active === id ? "active" : ""}>{label}</button>
