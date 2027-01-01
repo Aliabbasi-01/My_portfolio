@@ -79,7 +79,14 @@ export default function Home() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ name, email, subject, message }),
       });
-      const result: { success?: boolean; message?: string } = await response.json();
+      const responseText = await response.text();
+      let result: { success?: boolean; message?: string };
+
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        throw new Error("The server returned an invalid response. Please try again.");
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(result.message || "Your message could not be sent. Please try again.");
